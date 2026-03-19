@@ -1,0 +1,15 @@
+<div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-3xl">
+  <div class="bg-white/95 backdrop-blur-xl rounded-2xl shadow-lg border border-border px-2 py-2 flex items-center justify-between gap-0.5">
+    @for (item of navItems; track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="bg-primary/10 text-primary"
+        [routerLinkActiveOptions]="{ exact: item.exact }"
+        class="flex flex-col items-center justify-center px-3 py-2 rounded-xl min-w-[48px] transition-all duration-200 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+      >
+        <lucide-icon [img]="item.icon" class="w-5 h-5 mb-0.5"></lucide-icon>
+        <span class="text-[10px] font-ui font-medium">{{ item.label }}</span>
+      </a>
+    }
+  </div>
+</div>

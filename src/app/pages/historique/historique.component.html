@@ -1,0 +1,173 @@
+<app-dashboard-layout>
+
+  <!-- HEADER -->
+  <div class="relative overflow-hidden bg-gradient-to-br from-slate-800 to-slate-700 px-5 py-5">
+    <svg class="absolute inset-0 w-full h-full opacity-10" viewBox="0 0 800 160" preserveAspectRatio="none">
+      <path d="M0,80 C200,40 400,120 600,80 C700,60 750,100 800,80 L800,160 L0,160 Z" fill="white"/>
+    </svg>
+    <div class="relative z-10 flex items-center justify-between flex-wrap gap-3">
+      <div>
+        <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">Tableau de Bord</p>
+        <h1 class="text-white text-2xl font-black">Statistiques & Analyses</h1>
+      </div>
+      <div class="flex gap-1">
+        @for (p of [['7d','7J'],['30d','30J'],['90d','3M'],['1y','1A']]; track p[0]) {
+          <button (click)="activePeriod = $any(p[0])"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all"
+            [ngClass]="activePeriod === p[0] ? 'bg-white text-slate-800' : 'bg-white/10 text-white hover:bg-white/20'">
+            {{ p[1] }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="p-4 space-y-4">
+
+    <!-- KPI CARDS -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+      @for (k of kpis; track k.label) {
+        <div class="wave-card rounded-2xl p-4 bg-white border border-slate-100 shadow-sm relative overflow-hidden">
+          <svg class="absolute bottom-0 left-0 w-full opacity-[0.05]" viewBox="0 0 200 50" preserveAspectRatio="none">
+            <path d="M0,30 C50,10 120,40 200,25 L200,50 L0,50 Z" fill="#10b981"/>
+          </svg>
+          <div class="relative z-10">
+            <p class="text-[10px] text-slate-400 uppercase tracking-wider mb-1">{{ k.label }}</p>
+            <p class="text-xl font-black text-slate-800">{{ k.value }}</p>
+            <div class="flex items-center gap-1 mt-1">
+              <lucide-icon [img]="k.change > 0 ? ArrowUpIcon : ArrowDownIcon" class="w-3 h-3"
+                [ngClass]="k.change > 0 ? 'text-emerald-500' : 'text-sky-500'"></lucide-icon>
+              <span class="text-[10px] font-bold" [ngClass]="k.change > 0 ? 'text-emerald-600' : 'text-sky-600'">
+                {{ k.change > 0 ? '+' : '' }}{{ k.change }}%
+              </span>
+            </div>
+            <p class="text-[9px] text-slate-400 mt-0.5">{{ k.unit }}</p>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- CHART TABS + MAIN CHART -->
+    <div class="wave-card rounded-2xl p-5 bg-white border border-slate-100 shadow-sm relative overflow-hidden">
+      <svg class="absolute bottom-0 left-0 w-full opacity-[0.04]" viewBox="0 0 800 100" preserveAspectRatio="none">
+        <path d="M0,60 C200,20 400,90 600,50 C700,30 760,70 800,50 L800,100 L0,100 Z" fill="#0ea5e9"/>
+      </svg>
+      <div class="flex items-center justify-between mb-4 relative z-10 flex-wrap gap-2">
+        <div class="flex gap-1">
+          @for (t of [['water','💧 Eau'],['humidity','🌱 Humidité'],['temp','🌡 Température'],['ndvi','🛰 NDVI']]; track t[0]) {
+            <button (click)="activeTab = $any(t[0])"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all"
+              [ngClass]="activeTab === t[0] ? 'bg-slate-800 text-white shadow' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'">
+              {{ t[1] }}
+            </button>
+          }
+        </div>
+        <div class="flex items-center gap-2">
+          @for (p of parcelles; track p.id) {
+            <span class="flex items-center gap-1 text-xs text-slate-600">
+              <span class="w-2.5 h-2.5 rounded-full inline-block" [ngClass]="p.color"></span>
+              {{ p.name }}
+            </span>
+          }
+        </div>
+      </div>
+
+      @if (activeTab === 'water') {
+        <div class="relative z-10">
+          <p class="text-xs text-slate-400 mb-3 font-bold">Consommation mensuelle (Litres) — Toutes parcelles</p>
+          <div class="flex items-end gap-2 h-36">
+            @for (v of waterMonthly; track $index) {
+              <div class="flex flex-col items-center flex-1 group">
+                <span class="text-[9px] text-slate-400 mb-1 opacity-0 group-hover:opacity-100 transition-opacity">{{ v }}L</span>
+                <div class="w-full rounded-t transition-all hover:opacity-80 cursor-pointer"
+                  [style.height]="getBarH(v)"
+                  [ngClass]="v > 400 ? 'bg-sky-500' : v > 250 ? 'bg-sky-400' : 'bg-sky-300'"></div>
+                <span class="text-[9px] text-slate-400 mt-1">{{ waterLabels[$index] }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      @if (activeTab !== 'water') {
+        <div class="relative z-10">
+          <p class="text-xs text-slate-400 mb-2 font-bold">{{ chartLabel }} par parcelle — Mars 2026</p>
+          <svg viewBox="0 0 400 120" class="w-full h-32" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#10b981" stop-opacity="0.1"/>
+                <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            @for (path of getSvgMultiLine(chartData, chartKeys); track $index) {
+              <path [attr.d]="path" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                [attr.stroke]="parcelles[$index].stroke"/>
+            }
+          </svg>
+          <div class="flex justify-between text-[9px] text-slate-400 mt-1">
+            @for (d of chartData; track d.date) {
+              <span>{{ d.date }}</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- EVENTS + ANALYSIS -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+      <!-- Recent events -->
+      <div class="wave-card rounded-2xl p-5 bg-white border border-slate-100 shadow-sm relative overflow-hidden">
+        <svg class="absolute bottom-0 right-0 w-1/3 opacity-[0.05]" viewBox="0 0 200 120" preserveAspectRatio="none">
+          <path d="M200,0 C150,40 180,100 200,80 L200,0 Z" fill="#10b981"/>
+        </svg>
+        <h3 class="font-bold text-slate-700 text-sm mb-3 relative z-10">Historique des Événements</h3>
+        <div class="space-y-2 relative z-10">
+          @for (e of recentEvents; track e.date) {
+            <div class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors">
+              <div class="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                [ngClass]="e.type === 'water' ? 'bg-sky-400' : e.type === 'warning' ? 'bg-amber-400' : e.type === 'ndvi' ? 'bg-emerald-500' : e.type === 'temp' ? 'bg-red-400' : 'bg-slate-400'"></div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-bold text-slate-700 truncate">{{ e.event }}</p>
+                <p class="text-[10px] text-slate-400">{{ e.date }} · {{ e.parcelle }}</p>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg flex-shrink-0" [ngClass]="getEventBadge(e.type)">{{ e.value }}</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Analysis -->
+      <div class="wave-card rounded-2xl p-5 bg-white border border-slate-100 shadow-sm relative overflow-hidden">
+        <svg class="absolute top-0 left-0 w-full opacity-[0.04]" viewBox="0 0 400 80" preserveAspectRatio="none">
+          <path d="M0,40 C100,10 200,70 400,30 L400,0 L0,0 Z" fill="#10b981"/>
+        </svg>
+        <div class="flex items-center gap-2 mb-4 relative z-10">
+          <div class="w-7 h-7 rounded-xl bg-emerald-50 flex items-center justify-center">
+            <lucide-icon [img]="ActivityIcon" class="w-3.5 h-3.5 text-emerald-600"></lucide-icon>
+          </div>
+          <h3 class="font-bold text-slate-700 text-sm">Analyse & Recommandations</h3>
+        </div>
+        <div class="space-y-3 relative z-10">
+          <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3">
+            <p class="text-[11px] font-bold text-emerald-700 mb-1">Efficacité Irrigation</p>
+            <p class="text-[11px] text-emerald-600 leading-relaxed">L'irrigation automatique a permis une économie de <strong>32%</strong> par rapport à l'irrigation manuelle ce mois. La parcelle P1 (Tomates) présente la meilleure efficacité.</p>
+          </div>
+          <div class="bg-amber-50 border border-amber-100 rounded-xl p-3">
+            <p class="text-[11px] font-bold text-amber-700 mb-1">Alerte Parcelle P2</p>
+            <p class="text-[11px] text-amber-600 leading-relaxed">La parcelle P2 (Blé) affiche une humidité chroniquement basse (33–42%). Augmenter la fréquence d'irrigation de <strong>20%</strong> recommandé.</p>
+          </div>
+          <div class="bg-sky-50 border border-sky-100 rounded-xl p-3">
+            <p class="text-[11px] font-bold text-sky-700 mb-1">NDVI en hausse</p>
+            <p class="text-[11px] text-sky-600 leading-relaxed">Amélioration de la végétation sur toutes les parcelles ce mois (+3.5%). L'indice NDVI de P4 (Vigne) est excellent à <strong>0.84</strong>.</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-100 rounded-xl p-3">
+            <p class="text-[11px] font-bold text-slate-700 mb-1">Prévision Saison</p>
+            <p class="text-[11px] text-slate-600 leading-relaxed">Avec les tendances actuelles, la récolte d'avril devrait être <strong>15% supérieure</strong> à la moyenne annuelle. Planifier la main d'œuvre en conséquence.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</app-dashboard-layout>

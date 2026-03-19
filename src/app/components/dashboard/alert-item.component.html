@@ -1,0 +1,19 @@
+<div
+  class="border-l-4 p-3 bg-card border-grid border-border"
+  [ngClass]="{
+    'border-l-destructive': type === 'warning' || type === 'critical',
+    'border-l-primary': type === 'info'
+  }"
+>
+  <div class="flex items-start justify-between gap-2">
+    <div>
+      <p class="font-data text-sm font-medium">{{ message }}</p>
+      @if (parcelle) {
+        <p class="text-xs font-ui text-muted-foreground mt-0.5">{{ parcelle }}</p>
+      }
+    </div>
+    @if (time) {
+      <span class="text-xs font-data text-muted-foreground shrink-0">{{ time }}</span>
+    }
+  </div>
+</div>

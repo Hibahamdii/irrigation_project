@@ -1,0 +1,56 @@
+<app-dashboard-layout>
+  <div class="border-b-grid border-border p-6">
+    <h1 class="font-data text-2xl font-bold tracking-wide uppercase">Alertes</h1>
+    <p class="font-ui text-sm text-muted-foreground mt-1">Historique des notifications et avertissements</p>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full">
+      <thead>
+        <tr class="border-b-grid border-border bg-card">
+          <th class="text-left font-data text-xs uppercase tracking-widest p-4 text-muted-foreground">Date</th>
+          <th class="text-left font-data text-xs uppercase tracking-widest p-4 text-muted-foreground">Parcelle</th>
+          <th class="text-left font-data text-xs uppercase tracking-widest p-4 text-muted-foreground">Type</th>
+          <th class="text-left font-data text-xs uppercase tracking-widest p-4 text-muted-foreground">Message</th>
+          <th class="text-center font-data text-xs uppercase tracking-widest p-4 text-muted-foreground">IA</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of alertsData; track $index) {
+          <tr class="border-b border-border hover:bg-card/50 transition-colors">
+            <td class="font-data text-sm p-4">{{ a.date }}</td>
+            <td class="font-data text-sm p-4 font-semibold">{{ a.parcelle }}</td>
+            <td class="p-4">
+              <span class="font-data text-xs uppercase tracking-widest px-2 py-1 inline-block"
+                [ngClass]="{
+                  'bg-destructive/10 text-destructive border border-destructive/30': a.type === 'warning',
+                  'bg-destructive text-destructive-foreground': a.type === 'critical',
+                  'bg-primary/10 text-primary border border-primary/30': a.type === 'info'
+                }">
+                {{ getTypeLabel(a.type) }}
+              </span>
+            </td>
+            <td class="font-ui text-sm p-4">{{ a.message }}</td>
+            <td class="p-4 text-center">
+              <button
+                (click)="chatAlert = a"
+                class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                title="Demander conseil à l'IA"
+              >
+                <lucide-icon [img]="BotIcon" class="w-4 h-4"></lucide-icon>
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-alert-ai-chat-dialog
+    [open]="!!chatAlert"
+    [alertMessage]="chatAlert?.message || ''"
+    [parcelle]="chatAlert?.parcelle || ''"
+    [type]="chatAlert?.type || ''"
+    (openChange)="chatAlert = $event ? chatAlert : null"
+  ></app-alert-ai-chat-dialog>
+</app-dashboard-layout>

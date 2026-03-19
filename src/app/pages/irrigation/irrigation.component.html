@@ -1,0 +1,78 @@
+<app-dashboard-layout>
+  <div class="border-b-grid border-border p-6">
+    <h1 class="font-data text-2xl font-bold tracking-wide uppercase">Contrôle Irrigation</h1>
+    <p class="font-ui text-sm text-muted-foreground mt-1">Démarrage manuel et planification automatique</p>
+  </div>
+
+  <!-- Manual control -->
+  <div class="grid grid-cols-2 md:grid-cols-4 border-b-grid border-border">
+    @for (p of irrigationState; track p.id; let last = $last) {
+      <div class="border-r-grid border-border relative overflow-hidden" [class.border-r-0]="last">
+        @if (p.status === 'running') {
+          <div class="absolute bottom-0 left-0 right-0 bg-primary/20 water-fill-animation" style="height:100%"></div>
+        }
+        <div class="relative z-10 p-6 text-center min-h-[220px] flex flex-col justify-between">
+          <div>
+            <h3 class="font-data text-sm font-semibold uppercase tracking-widest">{{ p.name }}</h3>
+            <div class="inline-block mt-2 px-3 py-1 font-data text-xs uppercase tracking-widest"
+              [ngClass]="p.status === 'running'
+                ? 'bg-primary text-primary-foreground'
+                : 'bg-card text-muted-foreground border-grid border-border'">
+              {{ p.status === 'running' ? 'EN COURS' : 'ARRÊTÉ' }}
+            </div>
+          </div>
+
+          @if (p.status === 'running') {
+            <div class="font-data text-4xl font-bold text-primary my-4">
+              {{ formatTimer(p.timer) }}
+            </div>
+          }
+
+          <div class="flex flex-col gap-2 mt-4">
+            @if (p.status === 'off') {
+              <button (click)="startIrrigation(p.id)"
+                class="bg-primary text-primary-foreground rounded-lg py-2 text-sm font-semibold hover:bg-primary/90 transition-colors">
+                Démarrer
+              </button>
+            } @else {
+              <button (click)="stopIrrigation(p.id)"
+                class="bg-destructive text-destructive-foreground rounded-lg py-2 text-sm font-semibold hover:bg-destructive/90 transition-colors">
+                Arrêter
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Schedule -->
+  <div class="p-6">
+    <h2 class="font-data text-sm font-semibold uppercase tracking-widest mb-4">Planification Automatique</h2>
+    <table class="w-full">
+      <thead>
+        <tr class="border-b-grid border-border">
+          <th class="text-left font-data text-xs uppercase tracking-widest p-3 text-muted-foreground">Parcelle</th>
+          <th class="text-left font-data text-xs uppercase tracking-widest p-3 text-muted-foreground">Heure</th>
+          <th class="text-left font-data text-xs uppercase tracking-widest p-3 text-muted-foreground">Durée</th>
+          <th class="text-left font-data text-xs uppercase tracking-widest p-3 text-muted-foreground">Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (s of schedules; track $index) {
+          <tr class="border-b border-border hover:bg-card/50 transition-colors">
+            <td class="font-data text-sm p-3">{{ s.parcelle }}</td>
+            <td class="font-data text-sm p-3">{{ s.time }}</td>
+            <td class="font-data text-sm p-3">{{ s.duration }}</td>
+            <td class="p-3">
+              <span class="font-data text-xs uppercase tracking-widest px-2 py-1"
+                [ngClass]="s.active ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'">
+                {{ s.active ? 'Actif' : 'Inactif' }}
+              </span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</app-dashboard-layout>

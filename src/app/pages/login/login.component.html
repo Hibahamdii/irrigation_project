@@ -1,0 +1,76 @@
+<div class="min-h-screen bg-background flex items-center justify-center p-4">
+  <div class="w-full max-w-sm">
+    <!-- Logo -->
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 mb-4">
+        <lucide-icon [img]="LeafIcon" class="w-8 h-8 text-primary"></lucide-icon>
+      </div>
+      <h1 class="font-data text-2xl font-bold tracking-wide">
+        Irri<span class="text-primary">gate</span>
+      </h1>
+      <p class="font-ui text-sm text-muted-foreground mt-1">Système d'Irrigation Intelligent</p>
+    </div>
+
+    <div class="glass-card rounded-2xl p-6">
+      <h2 class="font-data text-lg font-bold mb-6 text-center">
+        {{ isSignUp ? 'Créer un compte' : 'Se connecter' }}
+      </h2>
+
+      <form (ngSubmit)="handleSubmit()" class="space-y-4">
+        <!-- Email -->
+        <div class="relative">
+          <lucide-icon [img]="UserIcon" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"></lucide-icon>
+          <input
+            [(ngModel)]="email"
+            name="email"
+            type="email"
+            placeholder="Adresse email"
+            class="w-full pl-10 pr-4 rounded-xl bg-secondary border border-border h-11 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+          />
+        </div>
+
+        <!-- Password -->
+        <div class="relative">
+          <lucide-icon [img]="LockIcon" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"></lucide-icon>
+          <input
+            [(ngModel)]="password"
+            name="password"
+            [type]="showPassword ? 'text' : 'password'"
+            placeholder="Mot de passe"
+            class="w-full pl-10 pr-10 rounded-xl bg-secondary border border-border h-11 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+          />
+          <button type="button" (click)="showPassword = !showPassword" class="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+            <lucide-icon [img]="showPassword ? EyeOffIcon : EyeIcon" class="w-4 h-4"></lucide-icon>
+          </button>
+        </div>
+
+        @if (!isSignUp) {
+          <div class="text-right">
+            <button type="button" class="text-xs text-primary hover:underline">Mot de passe oublié?</button>
+          </div>
+        }
+
+        <button
+          type="submit"
+          [disabled]="loading"
+          class="w-full rounded-xl h-11 bg-primary text-primary-foreground font-semibold text-sm disabled:opacity-60 hover:bg-primary/90 transition-colors"
+        >
+          {{ loading ? 'Chargement...' : (isSignUp ? 'Créer un compte' : 'Se connecter') }}
+        </button>
+      </form>
+
+      <p class="text-center text-sm text-muted-foreground mt-4">
+        {{ isSignUp ? 'Déjà un compte?' : 'Pas encore de compte?' }}
+        <button (click)="isSignUp = !isSignUp" class="text-primary font-semibold hover:underline ml-1">
+          {{ isSignUp ? 'Se connecter' : "S'inscrire" }}
+        </button>
+      </p>
+    </div>
+
+    <div class="text-center mt-4">
+      <a routerLink="/" class="text-xs text-muted-foreground hover:text-primary transition-colors">
+        ← Retour au Dashboard
+      </a>
+    </div>
+  </div>
+</div>

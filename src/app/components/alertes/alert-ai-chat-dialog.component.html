@@ -1,0 +1,66 @@
+@if (open) {
+  <div class="modal-overlay" (click)="close()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <lucide-icon [img]="BotIcon" class="w-5 h-5 text-primary"></lucide-icon>
+          <h2 class="font-data text-base font-bold">Conseiller IA — {{ parcelle }}</h2>
+        </div>
+        <button (click)="close()" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-muted transition-colors">
+          <lucide-icon [img]="XIcon" class="w-4 h-4"></lucide-icon>
+        </button>
+      </div>
+
+      <!-- Messages -->
+      <div class="space-y-3 py-2 min-h-[200px] max-h-[350px] overflow-y-auto mb-4">
+        @for (m of messages; track $index) {
+          <div class="flex gap-2" [class.justify-end]="m.role === 'user'" [class.justify-start]="m.role === 'assistant'">
+            @if (m.role === 'assistant') {
+              <div class="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                <lucide-icon [img]="BotIcon" class="w-4 h-4 text-primary"></lucide-icon>
+              </div>
+            }
+            <div
+              class="max-w-[80%] rounded-2xl px-3 py-2 text-sm"
+              [ngClass]="m.role === 'user'
+                ? 'bg-primary text-primary-foreground rounded-tr-none'
+                : 'bg-muted text-foreground rounded-tl-none'"
+            >{{ m.content }}</div>
+            @if (m.role === 'user') {
+              <div class="w-7 h-7 rounded-full bg-muted flex items-center justify-center shrink-0">
+                <lucide-icon [img]="UserIcon" class="w-4 h-4 text-muted-foreground"></lucide-icon>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Suggestions -->
+      <div class="flex flex-wrap gap-2 mb-4">
+        @for (s of currentSuggestions; track s) {
+          <button (click)="handleSend(s)" class="text-xs px-3 py-1.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors">
+            {{ s }}
+          </button>
+        }
+      </div>
+
+      <!-- Input -->
+      <div class="flex gap-2">
+        <input
+          [(ngModel)]="input"
+          (keydown.enter)="handleSend()"
+          type="text"
+          placeholder="Posez votre question..."
+          class="flex-1 border border-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+        />
+        <button
+          (click)="handleSend()"
+          class="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center hover:bg-primary/90 transition-colors"
+        >
+          <lucide-icon [img]="SendIcon" class="w-4 h-4"></lucide-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+}

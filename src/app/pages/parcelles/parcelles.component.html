@@ -1,0 +1,56 @@
+<app-dashboard-layout>
+  <div class="border-b-grid border-border p-6 flex items-center justify-between">
+    <div>
+      <h1 class="font-data text-2xl font-bold tracking-wide uppercase">Parcelles</h1>
+      <p class="font-ui text-sm text-muted-foreground mt-1">Gestion des terres agricoles</p>
+    </div>
+    <button (click)="addOpen = true" class="bg-primary text-primary-foreground px-4 py-2 rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors">
+      + Ajouter Parcelle
+    </button>
+  </div>
+
+  <app-add-parcelle-dialog [open]="addOpen" (openChange)="addOpen = $event" (add)="handleAdd($event)"></app-add-parcelle-dialog>
+
+  <div class="grid grid-cols-1 md:grid-cols-2">
+    @for (p of parcelles; track p.id; let i = $index) {
+      <div class="border-grid border-border relative overflow-hidden" style="min-height:320px">
+        <!-- Background image -->
+        <img
+          [src]="getImage(p, i)"
+          [alt]="p.name"
+          class="absolute inset-0 w-full h-full object-cover grayscale opacity-40"
+        />
+        <!-- Image upload -->
+        <label class="absolute top-3 right-3 z-20 w-9 h-9 rounded-xl bg-card/80 backdrop-blur-sm border border-border flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-all cursor-pointer" title="Changer l'image">
+          <lucide-icon [img]="ImagePlusIcon" class="w-4 h-4"></lucide-icon>
+          <input type="file" accept="image/*" class="hidden" (change)="handleImageUpdate(p.id, $event)" />
+        </label>
+        <!-- Data overlay -->
+        <div class="relative z-10 p-6 flex flex-col justify-end h-full" style="min-height:320px">
+          <div class="bg-background/90 border-grid border-border p-5">
+            <h3 class="font-data text-lg font-bold">{{ p.name }}</h3>
+            <p class="font-ui text-xs text-muted-foreground uppercase tracking-wider mb-3">{{ p.type }}</p>
+            <div class="grid grid-cols-3 gap-4 mb-4">
+              <div>
+                <span class="text-xs font-ui text-muted-foreground block">Surface</span>
+                <span class="font-data text-lg font-semibold">{{ p.surface }}</span>
+              </div>
+              <div>
+                <span class="text-xs font-ui text-muted-foreground block">Humidité</span>
+                <span class="font-data text-lg font-semibold" [class.text-destructive]="p.humidity < 50" [class.text-accent-foreground]="p.humidity >= 50">{{ p.humidity }}%</span>
+              </div>
+              <div>
+                <span class="text-xs font-ui text-muted-foreground block">Température</span>
+                <span class="font-data text-lg font-semibold" [class.text-destructive]="p.temp > 35">{{ p.temp }}°C</span>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <a [routerLink]="['/parcelles', p.id]" class="px-3 py-1.5 border border-border rounded-lg text-sm hover:bg-card/60 transition-colors">Voir Détails</a>
+              <button (click)="handleDelete(p.id)" class="px-3 py-1.5 bg-destructive text-destructive-foreground rounded-lg text-sm hover:bg-destructive/90 transition-colors">Supprimer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</app-dashboard-layout>

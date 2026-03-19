@@ -1,0 +1,113 @@
+<app-dashboard-layout>
+  @if (!parcelle) {
+    <div class="p-6">
+      <p class="font-data">Parcelle non trouvée.</p>
+      <a routerLink="/parcelles" class="inline-block mt-4 px-4 py-2 border border-border rounded-xl text-sm">Retour</a>
+    </div>
+  } @else {
+    <div class="border-b-grid border-border p-6 flex items-center justify-between">
+      <div>
+        <a routerLink="/parcelles" class="font-ui text-xs text-muted-foreground hover:text-foreground uppercase tracking-widest">← Parcelles</a>
+        <h1 class="font-data text-2xl font-bold tracking-wide uppercase mt-1">{{ parcelle.name }}</h1>
+      </div>
+      <button class="bg-primary text-primary-foreground px-4 py-2 rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors">
+        Démarrer Irrigation
+      </button>
+    </div>
+
+    <!-- Info grid -->
+    <div class="grid grid-cols-2 md:grid-cols-4 border-b-grid border-border">
+      <div class="border-r-grid border-border p-5">
+        <span class="text-xs font-ui text-muted-foreground block uppercase tracking-widest">Surface</span>
+        <span class="font-data text-2xl font-bold mt-1 block">{{ parcelle.surface }}</span>
+      </div>
+      <div class="border-r-grid border-border p-5">
+        <span class="text-xs font-ui text-muted-foreground block uppercase tracking-widest">Type</span>
+        <span class="font-data text-2xl font-bold mt-1 block">{{ parcelle.type }}</span>
+      </div>
+      <div class="border-r-grid border-border p-5">
+        <span class="text-xs font-ui text-muted-foreground block uppercase tracking-widest">Humidité</span>
+        <span class="font-data text-2xl font-bold mt-1 block" [class.text-destructive]="parcelle.humidity < 50" [class.text-accent-foreground]="parcelle.humidity >= 50">{{ parcelle.humidity }}%</span>
+      </div>
+      <div class="p-5">
+        <span class="text-xs font-ui text-muted-foreground block uppercase tracking-widest">Température</span>
+        <span class="font-data text-2xl font-bold mt-1 block" [class.text-destructive]="parcelle.temp > 35">{{ parcelle.temp }}°C</span>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="grid grid-cols-1 md:grid-cols-2 border-b-grid border-border">
+      <div class="border-r-grid border-border p-5">
+        <h2 class="font-data text-sm font-semibold uppercase tracking-widest mb-3">Évolution Humidité</h2>
+        <div class="space-y-2">
+          @for (h of humidityHistory; track h.date) {
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-muted-foreground w-12">{{ h.date }}</span>
+              <div class="flex-1 bg-muted rounded h-5 overflow-hidden">
+                <div class="h-full bg-primary rounded" [style.width]="getBarW(h.value, humidityHistory)"></div>
+              </div>
+              <span class="text-xs font-bold w-8">{{ h.value }}%</span>
+            </div>
+          }
+        </div>
+      </div>
+      <div class="p-5">
+        <h2 class="font-data text-sm font-semibold uppercase tracking-widest mb-3">Évolution Température</h2>
+        <div class="space-y-2">
+          @for (t of tempHistory; track t.date) {
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-muted-foreground w-12">{{ t.date }}</span>
+              <div class="flex-1 bg-muted rounded h-5 overflow-hidden">
+                <div class="h-full bg-destructive rounded" [style.width]="getBarW(t.value, tempHistory)"></div>
+              </div>
+              <span class="text-xs font-bold w-10">{{ t.value }}°C</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Irrigation history -->
+    <div class="grid grid-cols-1 md:grid-cols-2 border-b-grid border-border">
+      <div class="border-r-grid border-border p-5">
+        <h2 class="font-data text-sm font-semibold uppercase tracking-widest mb-4">Historique Irrigation</h2>
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-border">
+              <th class="text-left p-2 text-xs text-muted-foreground font-data uppercase tracking-widest">Date</th>
+              <th class="text-left p-2 text-xs text-muted-foreground font-data uppercase tracking-widest">Durée</th>
+              <th class="text-left p-2 text-xs text-muted-foreground font-data uppercase tracking-widest">Eau</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (h of irrigationHistory; track h.date) {
+              <tr class="border-b border-border">
+                <td class="p-2 font-data">{{ h.date }}</td>
+                <td class="p-2 font-data">{{ h.duree }}</td>
+                <td class="p-2 font-data text-primary">{{ h.eau }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- AI Recommendation + FillBar -->
+      <div class="p-5">
+        <h2 class="font-data text-sm font-semibold uppercase tracking-widest mb-4">Recommandation IA</h2>
+        <div class="border-grid border-primary bg-primary/5 p-4 mb-6">
+          <p class="font-data text-sm text-primary font-semibold mb-2">🤖 Analyse Intelligente</p>
+          <p class="font-ui text-sm text-foreground leading-relaxed">
+            Arrosage recommandé : <span class="font-data font-bold text-primary">15 minutes</span>
+          </p>
+          <p class="font-ui text-xs text-muted-foreground mt-2">
+            Basé sur le taux d'humidité actuel ({{ parcelle.humidity }}%) et la prévision météo des prochaines 24h.
+          </p>
+        </div>
+        <h3 class="font-data text-xs uppercase tracking-widest text-muted-foreground mb-3">Niveau Humidité</h3>
+        <div class="flex justify-center">
+          <app-fill-bar [value]="parcelle.humidity" height="h-40" [variant]="parcelle.humidity < 50 ? 'warning' : 'accent'"></app-fill-bar>
+        </div>
+      </div>
+    </div>
+  }
+</app-dashboard-layout>

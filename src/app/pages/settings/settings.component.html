@@ -1,0 +1,80 @@
+<app-dashboard-layout>
+  <!-- Toast -->
+  @if (toastMessage) {
+    <div class="fixed top-4 right-4 z-50 bg-primary text-primary-foreground px-4 py-3 rounded-xl shadow-lg text-sm font-semibold">
+      {{ toastMessage }}
+    </div>
+  }
+
+  <div class="mb-6">
+    <h1 class="text-2xl font-extrabold text-foreground font-data">Paramètres</h1>
+    <p class="text-sm text-muted-foreground mt-1 font-ui">Configuration du système d'irrigation</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- System params -->
+    <div class="glass-card rounded-2xl p-6">
+      <h2 class="text-sm font-bold uppercase tracking-widest text-foreground mb-6 font-data">Paramètres Système</h2>
+      <div class="space-y-6">
+        <div class="bg-accent/30 rounded-xl p-4 border border-border">
+          <label class="text-xs uppercase tracking-widest text-muted-foreground block mb-3 font-semibold font-data">
+            Seuil Humidité (%) — {{ humidityThreshold }}%
+          </label>
+          <input type="range" min="10" max="80" [(ngModel)]="humidityThreshold"
+            class="w-full h-2 accent-primary" />
+          <p class="text-xs text-muted-foreground mt-2 font-ui">L'irrigation se déclenche automatiquement sous ce seuil.</p>
+        </div>
+
+        <div class="bg-accent/30 rounded-xl p-4 border border-border">
+          <label class="text-xs uppercase tracking-widest text-muted-foreground block mb-3 font-semibold font-data">
+            Durée Irrigation Automatique — {{ irrigationDuration }}min
+          </label>
+          <input type="range" min="5" max="60" [(ngModel)]="irrigationDuration"
+            class="w-full h-2 accent-primary" />
+        </div>
+
+        <button (click)="handleSaveParams()" class="w-full rounded-xl h-11 bg-primary text-primary-foreground font-semibold flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors">
+          <lucide-icon [img]="SaveIcon" class="w-4 h-4"></lucide-icon>
+          Sauvegarder les Paramètres
+        </button>
+      </div>
+    </div>
+
+    <!-- Users -->
+    <div class="glass-card rounded-2xl p-6">
+      <h2 class="text-sm font-bold uppercase tracking-widest text-foreground mb-6 font-data">Utilisateurs</h2>
+      <div class="space-y-3">
+        @for (user of users; track user.name; let i = $index) {
+          <div class="border border-border rounded-xl p-4">
+            @if (editingIndex === i) {
+              <div class="space-y-2">
+                <input [(ngModel)]="editForm.name" type="text" placeholder="Nom"
+                  class="w-full border border-border rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
+                <select [(ngModel)]="editForm.role"
+                  class="w-full border border-border rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 bg-white">
+                  <option value="Admin">Admin</option>
+                  <option value="Agriculteur">Agriculteur</option>
+                  <option value="Superviseur">Superviseur</option>
+                </select>
+                <div class="flex gap-2">
+                  <button (click)="saveEdit()" class="flex-1 bg-primary text-primary-foreground rounded-lg py-1.5 text-sm font-semibold hover:bg-primary/90 transition-colors">Sauvegarder</button>
+                  <button (click)="cancelEdit()" class="px-3 bg-muted rounded-lg py-1.5 text-sm hover:bg-muted/80 transition-colors">Annuler</button>
+                </div>
+              </div>
+            } @else {
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="font-semibold text-sm font-data">{{ user.name }}</p>
+                  <p class="text-xs text-muted-foreground font-ui">{{ user.role }}</p>
+                </div>
+                <button (click)="startEdit(i)" class="w-8 h-8 rounded-full bg-accent flex items-center justify-center hover:bg-accent/80 transition-colors">
+                  <lucide-icon [img]="PencilIcon" class="w-3.5 h-3.5 text-accent-foreground"></lucide-icon>
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</app-dashboard-layout>

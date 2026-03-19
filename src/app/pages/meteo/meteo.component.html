@@ -1,0 +1,301 @@
+<app-dashboard-layout>
+
+  <!-- HEADER -->
+  <div class="relative overflow-hidden bg-gradient-to-br from-slate-800 via-slate-700 to-sky-800 px-5 py-5">
+    <svg class="absolute inset-0 w-full h-full opacity-10" viewBox="0 0 800 200" preserveAspectRatio="none">
+      <path d="M0,100 C200,60 400,140 600,100 C700,80 750,120 800,100 L800,200 L0,200 Z" fill="white"/>
+      <path d="M0,130 C150,90 350,160 600,130 C720,110 760,150 800,130 L800,200 L0,200 Z" fill="white" opacity="0.5"/>
+    </svg>
+    <div class="relative z-10 flex items-center justify-between flex-wrap gap-3">
+      <div>
+        <p class="text-sky-300 text-xs font-bold uppercase tracking-widest mb-1">Météo Agricole</p>
+        <h1 class="text-white text-2xl font-black">{{ flag }} {{ selectedCountry }}</h1>
+        <p class="text-slate-300 text-sm mt-0.5">{{ dayName }}</p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        @for (c of countries; track c) {
+          <button (click)="selectedCountry = c"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all"
+            [ngClass]="selectedCountry === c ? 'bg-white text-slate-800 shadow-lg' : 'bg-white/10 text-white hover:bg-white/20'">
+            {{ countryFlags[c] }} {{ c }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="p-4 space-y-4">
+
+    <!-- CURRENT WEATHER + 24H CHART -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+      <!-- Current conditions -->
+      <div class="wave-card rounded-2xl p-5 bg-white border border-slate-100 shadow-sm relative overflow-hidden">
+        <svg class="absolute bottom-0 left-0 w-full opacity-[0.04]" viewBox="0 0 400 80" preserveAspectRatio="none">
+          <path d="M0,40 C100,20 200,60 300,40 C350,30 380,55 400,40 L400,80 L0,80 Z" fill="#10b981"/>
+        </svg>
+        <div class="relative z-10">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-4xl font-black text-slate-800">{{ info.temp }}<span class="text-xl text-slate-400">°C</span></p>
+              <p class="text-slate-500 text-sm mt-1">{{ info.description }}</p>
+              <p class="text-xs text-slate-400 mt-0.5">Ressenti {{ info.feelsLike }}°C</p>
+            </div>
+            <div class="w-14 h-14 rounded-2xl bg-sky-50 flex items-center justify-center">
+              <lucide-icon [img]="SunIcon" class="w-7 h-7 text-sky-500"></lucide-icon>
+            </div>
+          </div>
+          <div class="mt-4 grid grid-cols-2 gap-2">
+            <div class="bg-slate-50 rounded-xl p-2.5 flex items-center gap-2">
+              <lucide-icon [img]="DropletsIcon" class="w-4 h-4 text-sky-500 flex-shrink-0"></lucide-icon>
+              <div>
+                <p class="text-[10px] text-slate-400">Humidité</p>
+                <p class="font-bold text-sm text-slate-700">{{ info.humidity }}%</p>
+              </div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-2.5 flex items-center gap-2">
+              <lucide-icon [img]="WindIcon" class="w-4 h-4 text-slate-400 flex-shrink-0"></lucide-icon>
+              <div>
+                <p class="text-[10px] text-slate-400">Vent</p>
+                <p class="font-bold text-sm text-slate-700">{{ info.wind }}</p>
+              </div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-2.5 flex items-center gap-2">
+              <lucide-icon [img]="GaugeIcon" class="w-4 h-4 text-emerald-500 flex-shrink-0"></lucide-icon>
+              <div>
+                <p class="text-[10px] text-slate-400">Pression</p>
+                <p class="font-bold text-sm text-slate-700">{{ info.pressure }} hPa</p>
+              </div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-2.5 flex items-center gap-2">
+              <lucide-icon [img]="EyeIcon" class="w-4 h-4 text-slate-400 flex-shrink-0"></lucide-icon>
+              <div>
+                <p class="text-[10px] text-slate-400">Visibilité</p>
+                <p class="font-bold text-sm text-slate-700">{{ info.visibility }}</p>
+              </div>
+            </div>
+          </div>
+          <div class="mt-3 flex items-center justify-between text-xs text-slate-500 bg-slate-50 rounded-xl px-3 py-2">
+            <span class="flex items-center gap-1"><lucide-icon [img]="SunriseIcon" class="w-3.5 h-3.5 text-amber-400"></lucide-icon>{{ info.sunrise }}</span>
+            <span class="text-slate-300">|</span>
+            <span class="flex items-center gap-1"><lucide-icon [img]="SunsetIcon" class="w-3.5 h-3.5 text-orange-400"></lucide-icon>{{ info.sunset }}</span>
+            <span class="text-slate-300">|</span>
+            <span [ngClass]="getUvColor(info.uv)" class="font-bold">UV {{ info.uv }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 24h chart -->
+      <div class="md:col-span-2 wave-card rounded-2xl p-5 bg-white border border-slate-100 shadow-sm relative overflow-hidden">
+        <svg class="absolute bottom-0 left-0 w-full opacity-[0.04]" viewBox="0 0 400 80" preserveAspectRatio="none">
+          <path d="M0,50 C80,20 200,70 320,40 C370,25 390,60 400,45 L400,80 L0,80 Z" fill="#0ea5e9"/>
+        </svg>
+        <div class="relative z-10">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-slate-700 text-sm">Courbe 24h</h3>
+            <div class="flex gap-1">
+              @for (tab of [['temp','Temp.'],['humidity','Humidité'],['rain','Pluies']] ; track tab[0]) {
+                <button (click)="activeChart = $any(tab[0])"
+                  class="text-[10px] font-bold px-2 py-1 rounded-lg transition-all"
+                  [ngClass]="activeChart === tab[0] ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'">
+                  {{ tab[1] }}
+                </button>
+              }
+            </div>
+          </div>
+
+          @if (activeChart === 'temp') {
+            <svg viewBox="0 0 340 95" class="w-full h-24" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="tGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.15"/>
+                  <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path [attr.d]="getSvgArea(tempData)" fill="url(#tGrad)"/>
+              <path [attr.d]="getSvgPath(tempData)" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          }
+          @if (activeChart === 'humidity') {
+            <svg viewBox="0 0 340 95" class="w-full h-24" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="hGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#10b981" stop-opacity="0.15"/>
+                  <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path [attr.d]="getSvgArea(humidityData)" fill="url(#hGrad)"/>
+              <path [attr.d]="getSvgPath(humidityData)" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          }
+          @if (activeChart === 'rain') {
+            <div class="flex items-end gap-1 h-24 mt-2">
+              @for (v of rainData; track $index) {
+                <div class="flex flex-col items-center flex-1">
+                  <div class="w-full rounded-t bg-sky-400 hover:bg-sky-500 transition-colors" [style.height]="getBarH(v, rainData)"></div>
+                  <span class="text-[8px] text-slate-400 mt-0.5">{{ monthLabels[$index] }}</span>
+                </div>
+              }
+            </div>
+          }
+
+          <div class="flex justify-between text-[9px] text-slate-400 mt-1">
+            @if (activeChart !== 'rain') {
+              @for (h of [0,4,8,12,16,20,23]; track h) {
+                <span>{{ h }}h</span>
+              }
+            }
+          </div>
+
+          <!-- UV bar -->
+          <div class="mt-3">
+            <div class="flex justify-between text-[11px] text-slate-500 mb-1">
+              <span class="flex items-center gap-1"><lucide-icon [img]="SunIcon" class="w-3 h-3 text-amber-400"></lucide-icon>Indice UV</span>
+              <span [ngClass]="getUvColor(info.uv)" class="font-bold">{{ info.uv }} — {{ getUvLabel(info.uv) }}</span>
+            </div>
+            <div class="w-full h-1.5 bg-gradient-to-r from-emerald-400 via-amber-400 via-orange-400 to-red-500 rounded-full relative">
+              <div class="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-white border-2 border-slate-400 rounded-full shadow" [style.left]="getUvBarWidth(info.uv)"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7-DAY FORECAST -->
+    <div class="wave-card rounded-2xl p-5 bg-white border border-slate-100 shadow-sm relative overflow-hidden">
+      <svg class="absolute bottom-0 right-0 w-1/2 opacity-[0.04]" viewBox="0 0 400 100" preserveAspectRatio="none">
+        <path d="M0,60 C100,30 250,80 400,50 L400,100 L0,100 Z" fill="#10b981"/>
+      </svg>
+      <h3 class="font-bold text-slate-700 text-sm mb-3 relative z-10">Prévisions 7 Jours</h3>
+      <div class="grid grid-cols-7 gap-2 relative z-10">
+        @for (d of forecast; track d.day; let i = $index) {
+          <div class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl transition-all cursor-pointer"
+            [ngClass]="i === 0 ? 'bg-slate-800 text-white shadow-lg' : 'hover:bg-slate-50 border border-transparent hover:border-slate-100'">
+            <span class="text-[11px] font-bold" [ngClass]="i === 0 ? 'text-slate-300' : 'text-slate-500'">{{ d.day }}</span>
+            <div class="w-8 h-8 rounded-xl flex items-center justify-center" [ngClass]="i === 0 ? 'bg-sky-500/20' : 'bg-sky-50'">
+              @if (d.rain > 50) {
+                <lucide-icon [img]="CloudRainIcon" class="w-4 h-4" [ngClass]="i === 0 ? 'text-sky-300' : 'text-sky-400'"></lucide-icon>
+              } @else if (d.rain > 15) {
+                <lucide-icon [img]="CloudSunIcon" class="w-4 h-4" [ngClass]="i === 0 ? 'text-sky-300' : 'text-sky-400'"></lucide-icon>
+              } @else {
+                <lucide-icon [img]="SunIcon" class="w-4 h-4" [ngClass]="i === 0 ? 'text-amber-300' : 'text-amber-400'"></lucide-icon>
+              }
+            </div>
+            <span class="text-sm font-black" [ngClass]="i === 0 ? 'text-white' : 'text-slate-800'">{{ d.high }}°</span>
+            <span class="text-[10px]" [ngClass]="i === 0 ? 'text-slate-400' : 'text-slate-400'">{{ d.low }}°</span>
+            @if (d.rain > 0) {
+              <span class="text-[9px] font-bold" [ngClass]="i === 0 ? 'text-sky-300' : 'text-sky-500'">{{ d.rain }}%</span>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- AI PREDICTIONS + ALERTS -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+      <!-- AI Predictions -->
+      <div class="wave-card rounded-2xl p-5 bg-white border border-slate-100 shadow-sm relative overflow-hidden">
+        <svg class="absolute top-0 right-0 w-1/3 opacity-[0.05]" viewBox="0 0 200 150" preserveAspectRatio="none">
+          <path d="M200,0 C150,30 180,80 200,60 L200,0 Z" fill="#10b981"/>
+        </svg>
+        <div class="flex items-center justify-between mb-4 relative z-10">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-emerald-50 flex items-center justify-center">
+              <lucide-icon [img]="BotIcon" class="w-4 h-4 text-emerald-600"></lucide-icon>
+            </div>
+            <h3 class="font-bold text-slate-700 text-sm">Analyse IA Météo-Agricole</h3>
+          </div>
+          <button (click)="simulateAiRefresh()"
+            class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-colors"
+            [ngClass]="aiLoading ? 'animate-spin' : ''">
+            <lucide-icon [img]="RefreshIcon" class="w-3.5 h-3.5 text-slate-500"></lucide-icon>
+          </button>
+        </div>
+
+        @if (aiLoading) {
+          <div class="space-y-3">
+            @for (i of [1,2,3]; track i) {
+              <div class="animate-pulse rounded-xl h-16 bg-slate-100"></div>
+            }
+          </div>
+        } @else {
+          <div class="space-y-3 relative z-10">
+            @for (pred of aiPredictions; track pred.title) {
+              <div class="rounded-xl border p-3" [ngClass]="getPredClass(pred.type)">
+                <div class="flex items-start gap-2">
+                  @if (pred.type === 'critical') {
+                    <lucide-icon [img]="FlameIcon" class="w-4 h-4 flex-shrink-0 mt-0.5" [ngClass]="getPredIcon(pred.type)"></lucide-icon>
+                  } @else if (pred.type === 'warning') {
+                    <lucide-icon [img]="AlertTriangleIcon" class="w-4 h-4 flex-shrink-0 mt-0.5" [ngClass]="getPredIcon(pred.type)"></lucide-icon>
+                  } @else if (pred.type === 'success') {
+                    <lucide-icon [img]="LeafIcon" class="w-4 h-4 flex-shrink-0 mt-0.5" [ngClass]="getPredIcon(pred.type)"></lucide-icon>
+                  } @else {
+                    <lucide-icon [img]="DropletsIcon" class="w-4 h-4 flex-shrink-0 mt-0.5" [ngClass]="getPredIcon(pred.type)"></lucide-icon>
+                  }
+                  <div>
+                    <p class="text-xs font-bold text-slate-700">{{ pred.title }}</p>
+                    <p class="text-[11px] text-slate-600 leading-relaxed mt-0.5">{{ pred.body }}</p>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Alerts + Tips -->
+      <div class="space-y-4">
+        <!-- Agricultural tips -->
+        <div class="wave-card rounded-2xl p-5 bg-white border border-slate-100 shadow-sm relative overflow-hidden">
+          <svg class="absolute bottom-0 left-0 w-full opacity-[0.04]" viewBox="0 0 400 60" preserveAspectRatio="none">
+            <path d="M0,30 C100,10 200,50 300,30 C350,20 380,40 400,30 L400,60 L0,60 Z" fill="#10b981"/>
+          </svg>
+          <h3 class="font-bold text-slate-700 text-sm mb-3 relative z-10">Conseils du Jour</h3>
+          <div class="space-y-2 relative z-10">
+            <div class="flex items-start gap-3 p-3 rounded-xl" [ngClass]="info.temp > 30 ? 'bg-amber-50 border border-amber-200' : 'bg-emerald-50 border border-emerald-200'">
+              <lucide-icon [img]="DropletsIcon" class="w-4 h-4 flex-shrink-0 mt-0.5" [ngClass]="info.temp > 30 ? 'text-amber-500' : 'text-emerald-600'"></lucide-icon>
+              <div>
+                <p class="text-[11px] font-bold" [ngClass]="info.temp > 30 ? 'text-amber-700' : 'text-emerald-700'">Irrigation</p>
+                <p class="text-[10px] leading-relaxed" [ngClass]="info.temp > 30 ? 'text-amber-600' : 'text-emerald-600'">{{ info.temp > 30 ? 'Arrosez tôt le matin (5h–7h) pour minimiser l\'évaporation' : 'Conditions idéales pour l\'irrigation régulière' }}</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 p-3 rounded-xl" [ngClass]="info.humidity > 70 ? 'bg-amber-50 border border-amber-200' : 'bg-slate-50 border border-slate-100'">
+              <lucide-icon [img]="WheatIcon" class="w-4 h-4 flex-shrink-0 mt-0.5" [ngClass]="info.humidity > 70 ? 'text-amber-500' : 'text-slate-500'"></lucide-icon>
+              <div>
+                <p class="text-[11px] font-bold" [ngClass]="info.humidity > 70 ? 'text-amber-700' : 'text-slate-700'">Récolte</p>
+                <p class="text-[10px] leading-relaxed" [ngClass]="info.humidity > 70 ? 'text-amber-600' : 'text-slate-600'">{{ info.humidity > 70 ? 'Risque d\'humidité élevée — retarder la récolte de 24–48h' : 'Bonnes conditions pour la récolte et la cueillette' }}</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 p-3 rounded-xl" [ngClass]="info.uv > 7 ? 'bg-red-50 border border-red-200' : 'bg-slate-50 border border-slate-100'">
+              <lucide-icon [img]="SunIcon" class="w-4 h-4 flex-shrink-0 mt-0.5" [ngClass]="info.uv > 7 ? 'text-red-500' : 'text-amber-400'"></lucide-icon>
+              <div>
+                <p class="text-[11px] font-bold" [ngClass]="info.uv > 7 ? 'text-red-700' : 'text-slate-700'">Protection UV</p>
+                <p class="text-[10px] leading-relaxed" [ngClass]="info.uv > 7 ? 'text-red-600' : 'text-slate-600'">{{ info.uv > 7 ? 'UV élevé — filets d\'ombrage recommandés pour les cultures fragiles' : 'Conditions normales — pas de mesure spéciale requise' }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Precipitation chart -->
+        <div class="wave-card rounded-2xl p-4 bg-white border border-slate-100 shadow-sm relative overflow-hidden">
+          <svg class="absolute bottom-0 right-0 w-1/2 opacity-[0.04]" viewBox="0 0 200 80" preserveAspectRatio="none">
+            <path d="M0,50 C60,20 140,60 200,40 L200,80 L0,80 Z" fill="#0ea5e9"/>
+          </svg>
+          <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3 relative z-10">Précipitations Mensuelles (mm)</p>
+          <div class="flex items-end gap-1 h-20 relative z-10">
+            @for (v of rainData; track $index) {
+              <div class="flex flex-col items-center flex-1">
+                <div class="w-full bg-sky-400 hover:bg-sky-500 rounded-t transition-all"
+                  [style.height]="getBarH(v, rainData)"
+                  [ngClass]="v > 50 ? 'bg-sky-500' : v > 30 ? 'bg-sky-400' : 'bg-sky-300'"></div>
+                <span class="text-[8px] text-slate-400 mt-0.5">{{ monthLabels[$index] }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</app-dashboard-layout>

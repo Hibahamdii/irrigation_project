@@ -1,0 +1,86 @@
+@if (open) {
+  <div class="modal-overlay" (click)="close()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-data text-base font-bold">Ajouter une Parcelle</h2>
+        <button (click)="close()" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-muted transition-colors">
+          <lucide-icon [img]="XIcon" class="w-4 h-4"></lucide-icon>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Image preview -->
+        <div>
+          @if (previewImage) {
+            <img [src]="previewImage" alt="preview" class="w-full h-32 object-cover rounded-xl" />
+          } @else {
+            <label class="w-full h-32 rounded-xl border-2 border-dashed border-border hover:border-primary/40 bg-accent/30 flex flex-col items-center justify-center gap-2 transition-colors cursor-pointer">
+              <lucide-icon [img]="ImagePlusIcon" class="w-8 h-8 text-muted-foreground"></lucide-icon>
+              <span class="text-xs text-muted-foreground">Cliquer pour ajouter une photo</span>
+              <input type="file" accept="image/*" class="hidden" (change)="handleImage($event)" />
+            </label>
+          }
+        </div>
+
+        <!-- Name & Surface -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-sm font-ui block mb-1">Nom</label>
+            <input
+              [(ngModel)]="name"
+              type="text"
+              placeholder="Ex: Parcelle Sud"
+              class="w-full border border-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+            />
+          </div>
+          <div>
+            <label class="text-sm font-ui block mb-1">Surface (ha)</label>
+            <input
+              [(ngModel)]="surface"
+              type="number"
+              placeholder="Ex: 3.5"
+              class="w-full border border-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+            />
+          </div>
+        </div>
+
+        <!-- Type de culture -->
+        <div>
+          <label class="text-sm font-ui block mb-1">Type de culture</label>
+          <select
+            [(ngModel)]="type"
+            class="w-full border border-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 bg-white"
+          >
+            <option value="">Choisir un type</option>
+            @for (t of cultureTypes; track t) {
+              <option [value]="t">{{ t }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Humidity & Temp -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-sm font-ui block mb-1">Humidité (%)</label>
+            <input [(ngModel)]="humidity" type="number" min="0" max="100"
+              class="w-full border border-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
+          </div>
+          <div>
+            <label class="text-sm font-ui block mb-1">Température (°C)</label>
+            <input [(ngModel)]="temp" type="number"
+              class="w-full border border-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
+          </div>
+        </div>
+
+        <button
+          (click)="handleSubmit()"
+          [disabled]="!canSubmit"
+          class="w-full bg-primary text-primary-foreground rounded-xl py-2.5 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors"
+        >
+          Ajouter la Parcelle
+        </button>
+      </div>
+    </div>
+  </div>
+}

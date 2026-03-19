@@ -1,0 +1,16 @@
+<div class="border-grid border-border bg-card p-5">
+  <p class="text-xs font-ui uppercase tracking-widest text-muted-foreground mb-2">{{ label }}</p>
+  <div class="flex items-baseline gap-1">
+    <span
+      class="font-data text-3xl font-bold"
+      [ngClass]="{
+        'text-destructive': status === 'warning',
+        'text-accent-foreground': status === 'success',
+        'text-foreground': status === 'normal'
+      }"
+    >{{ value }}</span>
+    @if (unit) {
+      <span class="font-data text-sm text-muted-foreground">{{ unit }}</span>
+    }
+  </div>
+</div>
